@@ -55,7 +55,7 @@
   let kP = null, kL = null, kN = null, stP, stL, stN;
   function paintPreviews(){
     const [bi, si] = T[st.step];
-    if (kP !== bi) { kP = bi; stP = Render.render(pvP, window.PROJ, window.PROJ.slides[bi], {}); }
+    if (kP !== bi) { kP = bi; stP = Render.render(pvP, window.PROJ, window.PROJ.slides[bi], { clampBottom: true }); }
     Common.scaleStage(pvP, stP);
     const key = si + '|' + st.liveBg;
     if (kL !== key) { kL = key; pvL.style.background = st.liveBg;
@@ -64,7 +64,7 @@
     pvL.style.opacity = st.liveHide ? .25 : 1;
     pvP.style.opacity = st.black ? .25 : 1;
     const nxt = T[Math.min(N - 1, st.step + 1)];
-    if (kN !== nxt[0]) { kN = nxt[0]; stN = Render.render(pvN, window.PROJ, window.PROJ.slides[nxt[0]], {}); }
+    if (kN !== nxt[0]) { kN = nxt[0]; stN = Render.render(pvN, window.PROJ, window.PROJ.slides[nxt[0]], { clampBottom: true }); }
     Common.scaleStage(pvN, stN);
   }
   /* ---- état */
