@@ -55,3 +55,5 @@ body.ctl{background:#14171c;color:#e8ecf1;display:grid;grid-template-columns:320
 .ctl .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .ctl .hint{color:#7f8c9b;font-size:12px}
 .ctl kbd{background:#2b3440;border-radius:4px;padding:1px 6px;font-size:12px}
+
+.cop{font-family:'CS Avva Shenouda','Coptic1',serif;font-size:1.18em;letter-spacing:.02em}

@@ -21,7 +21,13 @@
 
   function runsHTML(p, shape, k, cfg) {
     let h = '';
+    const runs = [];
     for (const r of p.r) {
+      if (r.f && /Shenouda/.test(r.f) && r.t.length > 1 && r.t[0] === '%') {
+        runs.push(Object.assign({}, r, { t: '%', f: 'Avva_Marcos' }), Object.assign({}, r, { t: r.t.slice(1) }));
+      } else runs.push(r);
+    }
+    for (const r of runs) {
       let sz = (r.sz || p.esz || cfg.defSz) * k * PT;
       let family = fam(r.f), bold = r.b, color = r.c;
       if (cfg.skin) {
