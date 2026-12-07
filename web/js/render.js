@@ -191,7 +191,7 @@
   }
 
   /* Dessine une diapo dans `host` (div). deck = {w,h,layouts}, slide = objet diapo */
-  function render(host, deck, slide, cfg) {
+  function renderBase(host, deck, slide, cfg) {
     cfg = cfg || {};
     host.innerHTML = '';
     const stage = document.createElement('div');
@@ -212,7 +212,7 @@
         }) });
       }
     }
-    if (false && slide && slide.sh.some(x => x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) {
+    if (slide && !cfg.skin && slide.sh.some(x => x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) {
       slide = Object.assign({}, slide, { sh: slide.sh.map(x => {
         if (!(x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) return x;
         const txt = x.t.p[0].r.map(r => r.t).join('').replace(/^Sauter vers\s*:\s*/, '');
@@ -222,7 +222,10 @@
     }
     if (slide) {
       const lay = (deck.layouts && deck.layouts[slide.lay]) || [];
-      for (const s of lay) {
+      const bs = cfg._bs || 1, BOT = 6770000;
+      const grow = g => (bs === 1 || g[1] < 5000000 || g[1] + g[3] > BOT + 100000) ? g : [g[0], BOT - (BOT - g[1]) * bs, g[2], g[3] * bs];
+      for (const s0 of lay) {
+        const s = bs === 1 ? s0 : Object.assign({}, s0, { g: grow(s0.g) });
         if (cfg.skin) {
           const el = shapeEl(Object.assign({}, s, { fill: '#f7f3e8' }), cfg);
           el.classList.add('skinbar'); stage.appendChild(el);
@@ -235,7 +238,8 @@
           }
         } else stage.appendChild(shapeEl(s, cfg));
       }
-      for (const s of slide.sh) {
+      for (const s0 of slide.sh) {
+        const s = bs === 1 ? s0 : Object.assign({}, s0, { g: grow(s0.g) });
         const sc = Object.assign({}, cfg);
         stage.appendChild(shapeEl(s, sc));
       }
@@ -246,5 +250,25 @@
     return stage;
   }
 
+  /* live : agrandit le cadre vers le haut quand le texte est trop long (sinon police minuscule) */
+  function render(host, deck, slide, cfg) {
+    cfg = cfg || {};
+    if (!cfg.skin || !slide || !/slideLayout/.test(slide.lay || '')) return renderBase(host, deck, slide, cfg);
+    let stage = null;
+    for (const bs of [1, 1.45, 1.9, 2.4]) {
+      stage = renderBase(host, deck, slide, Object.assign({}, cfg, { _bs: bs }));
+      let worst = 1;
+      stage.querySelectorAll('.tb[data-fit]').forEach(box => {
+        if (box.classList.contains('skinbar') || (parseFloat(box.style.top) || 0) < 520) return;
+        box.querySelectorAll('span[data-sz]').forEach(sp => {
+          if (sp.textContent.trim().length < 4) return;
+          const r = parseFloat(sp.style.fontSize) / ((parseFloat(sp.dataset.sz) || 18) * 1.3333);
+          if (r < worst) worst = r;
+        });
+      });
+      if (worst >= 0.7) break;
+    }
+    return stage;
+  }
   window.Render = { render, fitShapes };
 })();

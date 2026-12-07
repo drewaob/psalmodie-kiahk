@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Psalmodie</title>
-<link rel="stylesheet" href="css/app.css?v=1796648837">
+<link rel="stylesheet" href="css/app.css?v=1796649320">
 </head><body class="view">
 <div id="wrap"></div><div id="cover"></div>
-<script src="data/timeline.js?v=1796648837"></script>
+<script src="data/timeline.js?v=1796649320"></script>
 <script id="dsrc"></script>
-<script src="js/render.js?v=1796648837"></script><script src="js/common.js?v=1796648837"></script>
+<script src="js/render.js?v=1796649320"></script><script src="js/common.js?v=1796649320"></script>
 <script>
 const mode = new URLSearchParams(location.search).get('m') === 'live' ? 'live' : 'proj';
 document.body.classList.add(mode);
 document.title = mode === 'live' ? 'Psalmodie – LIVE sous-titres' : 'Psalmodie – Projecteur';
 const s = document.getElementById('dsrc');
 const sc = document.createElement('script');
-sc.src = mode === 'live' ? 'data/subtitles.js?v=1796648837' : 'data/projector.js?v=1796648837';
+sc.src = mode === 'live' ? 'data/subtitles.js?v=1796649320' : 'data/projector.js?v=1796649320';
 sc.onload = () => start(); document.head.appendChild(sc);
 </script>
-<script src="js/view.js?v=1796648837"></script>
+<script src="js/view.js?v=1796649320"></script>
 </body></html>
