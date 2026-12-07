@@ -7,7 +7,7 @@ const views = {};
 function createControl() {
   control = new BrowserWindow({
     width: 1360, height: 860, minWidth: 1000, minHeight: 640,
-    title: 'DCO - Live', backgroundColor: '#14171c',
+    title: 'DCO - Live', backgroundColor: '#14171c', icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, backgroundThrottling: false },
   });
   control.setMenuBarVisibility(false);
