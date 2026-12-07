@@ -262,7 +262,7 @@
     cfg = cfg || {};
     if (!cfg.skin || !slide || !/slideLayout/.test(slide.lay || '')) return renderBase(host, deck, slide, cfg);
     let stage = null;
-    for (const bs of [1, 1.45, 1.9, 2.4]) {
+    for (const bs of [1]) {
       stage = renderBase(host, deck, slide, Object.assign({}, cfg, { _bs: bs }));
       let worst = 1;
       stage.querySelectorAll('.tb[data-fit]').forEach(box => {
