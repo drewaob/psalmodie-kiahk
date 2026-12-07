@@ -28,7 +28,7 @@
     let h = '';
     const runs = [];
     for (const r of p.r) {
-      if (!r.go && (!r.f || !/Shenouda|Avva|Coptic/.test(r.f)) && !/[\u0600-\u06FF]/.test(r.t) && /[`<}\]¡]|(^|\s)[:;][A-Za-z]/.test(r.t)) {
+      if (cfg.skin && !r.go && (!r.f || !/Shenouda|Avva|Coptic/.test(r.f)) && !/[\u0600-\u06FF]/.test(r.t) && /[`<}\]¡]|(^|\s)[:;][A-Za-z]/.test(r.t)) {
         const toks = r.t.split(/(\s+)/); const isC = toks.map(t => /[`<}\]¡]|^[:;][A-Za-z]/.test(t));
         toks.forEach((t, i) => { if (!isC[i] && t.trim() && /[A-Za-z]/.test(t) && i > 1 && i < toks.length - 2 && isC[i - 2] && isC[i + 2]) isC[i] = true; });
         let cur = '', curC = null;
@@ -36,7 +36,7 @@
         toks.forEach((t, i) => { const c = t.trim() ? isC[i] : (curC === null ? false : curC && i + 1 < toks.length && isC[i + 1]); if (curC !== null && c !== curC) flush(); curC = c; cur += t; });
         flush(); continue;
       }
-      if (r.f && /Shenouda/.test(r.f) && r.t.length > 1 && r.t[0] === '%') {
+      if (cfg.skin && r.f && /Shenouda/.test(r.f) && r.t.length > 1 && r.t[0] === '%') {
         runs.push(Object.assign({}, r, { t: '%', f: 'Avva_Marcos' }), Object.assign({}, r, { t: r.t.slice(1) }));
       } else runs.push(r);
     }
@@ -182,7 +182,8 @@
       let guard = 0;
       const spans = inner.querySelectorAll('span[data-sz]');
       const base = [...spans].map(s => parseFloat(s.style.fontSize));
-      while (inner.offsetHeight > avail + 1 && k > 0.3 && guard++ < 40) {
+      const kmin = box.dataset.fit === 'b' ? 0.82 : 0.3;
+      while (inner.offsetHeight > avail + 1 && k > kmin && guard++ < 40) {
         k *= 0.94;
         spans.forEach((s, i) => { s.style.fontSize = (base[i] * k).toFixed(2) + 'px'; });
       }
@@ -211,7 +212,7 @@
         }) });
       }
     }
-    if (slide && slide.sh.some(x => x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) {
+    if (false && slide && slide.sh.some(x => x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) {
       slide = Object.assign({}, slide, { sh: slide.sh.map(x => {
         if (!(x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) return x;
         const txt = x.t.p[0].r.map(r => r.t).join('').replace(/^Sauter vers\s*:\s*/, '');
