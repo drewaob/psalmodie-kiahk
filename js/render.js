@@ -19,6 +19,11 @@
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   const ALIGN = { l: 'left', r: 'right', ctr: 'center', just: 'justify', dist: 'justify' };
 
+  function shade(hex, f){
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex;
+    const n = parseInt(m[1], 16);
+    return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => Math.round(v * f).toString(16).padStart(2, '0')).join('');
+  }
   function runsHTML(p, shape, k, cfg) {
     let h = '';
     const runs = [];
@@ -45,6 +50,7 @@
         else if (!isCop && r.t.trim() && !r.c) { family = "'Playfair Display','Book Antiqua','Palatino Linotype',Georgia,serif"; bold = true; }
         if (!color) color = '#14171c';
       }
+      if (cfg.skin && color === '#25f10d') color = shade(cfg.bg || '#008c01', 0.86);
       let st = 'font-size:' + sz.toFixed(2) + 'px;font-family:' + family + ';';
       if (bold) st += 'font-weight:700;';
       if (r.i) st += 'font-style:italic;';
