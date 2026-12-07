@@ -18,7 +18,8 @@
     "files": [
       "main.js",
       "preload.js",
-      "web/**/*"
+      "web/**/*",
+      "build/icon.png"
     ],
     "directories": {
       "output": "dist"
