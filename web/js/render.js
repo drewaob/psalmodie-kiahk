@@ -212,13 +212,19 @@
         }) });
       }
     }
-    if (slide && !cfg.skin && slide.sh.some(x => x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) {
-      slide = Object.assign({}, slide, { sh: slide.sh.map(x => {
-        if (!(x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) return x;
-        const txt = x.t.p[0].r.map(r => r.t).join('').replace(/^Sauter vers\s*:\s*/, '');
-        return Object.assign({}, x, { fill: '#4f81bd', g: [11704356 - Math.max(1300000, txt.length * 170000 + 600000), 5943600, Math.max(1300000, txt.length * 170000 + 600000), 410344],
-          t: Object.assign({}, x.t, { anchor: 'ctr', fit: null, p: [{ al: 'ctr', r: [{ sz: 16, b: true, c: '#ffffff', f: 'Book Antiqua', t: txt }] }] }) });
-      }) });
+    const isJump = x => x.go !== undefined && x.t && x.t.p[0] && /^Sauter/.test(x.t.p[0].r.map(r => r.t).join(''));
+    if (slide && !cfg.skin && slide.sh.some(isJump)) {
+      const jumps = slide.sh.filter(isJump).sort((m, n) => n.g[0] - m.g[0]);
+      const place = new Map(); let right = 11704356;
+      jumps.forEach(x => {
+        const runs = x.t.p[0].r.map(r => Object.assign({}, r)); runs[0] = Object.assign({}, runs[0], { t: runs[0].t.replace(/^Sauter vers\s*:\s*/, '') });
+        const rr = runs.filter(r => r.t.trim()).map(r => Object.assign(r, { sz: 16, b: true, c: '#ffffff', f: r.f && /Shenouda|Avva|Coptic/.test(r.f) ? r.f : 'Book Antiqua' }));
+        const w = Math.max(1100000, rr.reduce((n, r) => n + r.t.length, 0) * 165000 + 500000);
+        place.set(x, Object.assign({}, x, { fill: '#4f81bd', g: [right - w, 5943600, w, 410344],
+          t: Object.assign({}, x.t, { anchor: 'ctr', fit: null, p: [{ al: 'ctr', r: rr }] }) }));
+        right -= w + 120000;
+      });
+      slide = Object.assign({}, slide, { sh: slide.sh.map(x => place.get(x) || x) });
     }
     if (slide) {
       const lay = (deck.layouts && deck.layouts[slide.lay]) || [];
