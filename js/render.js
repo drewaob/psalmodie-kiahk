@@ -191,8 +191,11 @@
     if (slide && cfg.skin && /slideLayout1\.xml/.test(slide.lay || '')) {
       const emp = x => !(x.t && x.t.p.some(p => p.r.some(r => r.t.trim())));
       const cols = slide.sh.filter(x => x.t && x.g[2] < 3200000 && x.g[0] > 1500000 && x.g[1] > 5000000).sort((a, b) => a.g[0] - b.g[0]);
-      if (cols.length === 3 && cols.filter(emp).length === 1) {
-        const keep = cols.filter(x => !emp(x));
+      const ne = cols.filter(x => !emp(x));
+      if (cols.length === 3 && ne.length === 1) {
+        slide = Object.assign({}, slide, { one: true, sh: slide.sh.filter(x => cols.indexOf(x) < 0 || x === ne[0]).map(x => x === ne[0] ? Object.assign({}, x, { g: [1748234, x.g[1], 8530771 - 160000, x.g[3]] }) : x) });
+      } else if (cols.length === 3 && ne.length === 2) {
+        const keep = ne;
         const L = 1668234, W = 8690771, hw = W / 2 - 160000;
         slide = Object.assign({}, slide, { two: true, sh: slide.sh.filter(x => cols.indexOf(x) < 0 || keep.indexOf(x) >= 0).map(x => {
           const i = keep.indexOf(x); if (i < 0) return x;
@@ -207,7 +210,7 @@
           const el = shapeEl(Object.assign({}, s, { fill: '#f7f3e8' }), cfg);
           el.classList.add('skinbar'); stage.appendChild(el);
           const g = s.g, two = slide.two || /slideLayout4/.test(slide.lay);
-          const xs = two ? [6095000] : [4584058, 7436114];
+          const xs = slide.one ? [] : two ? [6095000] : [4584058, 7436114];
           for (const x of xs) {
             const d = document.createElement('div'); d.className = 'divider';
             d.style.left = (x / EMU) + 'px'; d.style.top = ((g[1] + g[3] * 0.16) / EMU) + 'px'; d.style.height = (g[3] * 0.68 / EMU) + 'px';
