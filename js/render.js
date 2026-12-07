@@ -128,7 +128,8 @@
     root.querySelectorAll('.tbl').forEach(tb => {
       const holder = tb.parentElement;
       const top = parseFloat(holder.style.top) || 0;
-      const limit = 692 - top;          // reste au-dessus du bandeau rouge du bas
+      const declared = parseFloat(holder.style.height) || 0;
+      const limit = Math.max(692 - top, declared) + 2;   // hauteur d'origine du tableau, sinon au-dessus du bandeau rouge
       const spans = tb.querySelectorAll('span[data-sz]');
       const base = [...spans].map(s => parseFloat(s.style.fontSize));
       let k = 1, guard = 0;
