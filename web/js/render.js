@@ -23,6 +23,14 @@
     let h = '';
     const runs = [];
     for (const r of p.r) {
+      if (!r.go && (!r.f || !/Shenouda|Avva|Coptic/.test(r.f)) && !/[\u0600-\u06FF]/.test(r.t) && /[`<}\]¡]|(^|\s)[:;][A-Za-z]/.test(r.t)) {
+        const toks = r.t.split(/(\s+)/); const isC = toks.map(t => /[`<}\]¡]|^[:;][A-Za-z]/.test(t));
+        toks.forEach((t, i) => { if (!isC[i] && t.trim() && /[A-Za-z]/.test(t) && i > 1 && i < toks.length - 2 && isC[i - 2] && isC[i + 2]) isC[i] = true; });
+        let cur = '', curC = null;
+        const flush = () => { if (cur) runs.push(Object.assign({}, r, { t: cur, f: curC ? 'CS Avva Shenouda' : r.f })); cur = ''; };
+        toks.forEach((t, i) => { const c = t.trim() ? isC[i] : (curC === null ? false : curC && i + 1 < toks.length && isC[i + 1]); if (curC !== null && c !== curC) flush(); curC = c; cur += t; });
+        flush(); continue;
+      }
       if (r.f && /Shenouda/.test(r.f) && r.t.length > 1 && r.t[0] === '%') {
         runs.push(Object.assign({}, r, { t: '%', f: 'Avva_Marcos' }), Object.assign({}, r, { t: r.t.slice(1) }));
       } else runs.push(r);
@@ -180,13 +188,25 @@
     const stage = document.createElement('div');
     stage.className = 'stage';
     stage.style.background = cfg.bg || slide.bg || '#000';
+    if (slide && cfg.skin && /slideLayout1\.xml/.test(slide.lay || '')) {
+      const emp = x => !(x.t && x.t.p.some(p => p.r.some(r => r.t.trim())));
+      const cols = slide.sh.filter(x => x.t && x.g[2] < 3200000 && x.g[0] > 1500000 && x.g[1] > 5000000).sort((a, b) => a.g[0] - b.g[0]);
+      if (cols.length === 3 && cols.filter(emp).length === 1) {
+        const keep = cols.filter(x => !emp(x));
+        const L = 1668234, W = 8690771, hw = W / 2 - 160000;
+        slide = Object.assign({}, slide, { two: true, sh: slide.sh.filter(x => cols.indexOf(x) < 0 || keep.indexOf(x) >= 0).map(x => {
+          const i = keep.indexOf(x); if (i < 0) return x;
+          return Object.assign({}, x, { g: [L + 80000 + i * (W / 2 + 80000), x.g[1], hw, x.g[3]] });
+        }) });
+      }
+    }
     if (slide) {
       const lay = (deck.layouts && deck.layouts[slide.lay]) || [];
       for (const s of lay) {
         if (cfg.skin) {
           const el = shapeEl(Object.assign({}, s, { fill: '#f7f3e8' }), cfg);
           el.classList.add('skinbar'); stage.appendChild(el);
-          const g = s.g, two = /slideLayout4/.test(slide.lay);
+          const g = s.g, two = slide.two || /slideLayout4/.test(slide.lay);
           const xs = two ? [6095000] : [4584058, 7436114];
           for (const x of xs) {
             const d = document.createElement('div'); d.className = 'divider';
