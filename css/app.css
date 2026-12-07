@@ -2,6 +2,11 @@
 @font-face{font-family:'Avva_Marcos';src:url('../fonts/Avva_Marcos.ttf')}
 @font-face{font-family:'Avva_Marcos Normal';src:url('../fonts/Avva_Marcos.ttf')}
 @font-face{font-family:'Coptic1';src:url('../fonts/Coptic1.ttf')}
+@font-face{font-family:'Playfair Display';font-weight:700;src:url('../fonts/Playfair-700.woff2')}
+@font-face{font-family:'Amiri';font-weight:700;src:url('../fonts/Amiri-700.woff2')}
+@font-face{font-family:'Amiri';font-weight:400;src:url('../fonts/Amiri-400.woff2')}
+.skinbar{border-radius:4px;box-shadow:inset 0 0 0 1px #e3dcc8}
+.divider{position:absolute;width:1px;background:#c4bca5}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,Arial,sans-serif}
 .stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0}

@@ -59,7 +59,7 @@
     Common.scaleStage(pvP, stP);
     const key = si + '|' + st.liveBg;
     if (kL !== key) { kL = key; pvL.style.background = st.liveBg;
-      stL = si >= 0 ? Render.render(pvL, window.SUBS, window.SUBS.slides[si], { bg: st.liveBg, shrinkAll: true }) : (pvL.innerHTML = '', null); }
+      stL = si >= 0 ? Render.render(pvL, window.SUBS, window.SUBS.slides[si], { bg: st.liveBg, shrinkAll: true, skin: true }) : (pvL.innerHTML = '', null); }
     if (stL) Common.scaleStage(pvL, stL);
     pvL.style.opacity = st.liveHide ? .25 : 1;
     pvP.style.opacity = st.black ? .25 : 1;

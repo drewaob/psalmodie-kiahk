@@ -22,11 +22,19 @@
   function runsHTML(p, shape, k, cfg) {
     let h = '';
     for (const r of p.r) {
-      const sz = (r.sz || p.esz || cfg.defSz) * k * PT;
-      let st = 'font-size:' + sz.toFixed(2) + 'px;font-family:' + fam(r.f) + ';';
-      if (r.b) st += 'font-weight:700;';
+      let sz = (r.sz || p.esz || cfg.defSz) * k * PT;
+      let family = fam(r.f), bold = r.b, color = r.c;
+      if (cfg.skin) {
+        const isAr = /[\u0600-\u06FF]/.test(r.t);
+        const isCop = r.f && /Shenouda|Avva|Coptic/.test(r.f);
+        if (isAr) { family = "'Amiri','Traditional Arabic','Noto Naskh Arabic','Segoe UI',Arial,serif"; bold = true; sz *= 1.12; }
+        else if (!isCop && r.t.trim() && !r.c) { family = "'Playfair Display','Book Antiqua','Palatino Linotype',Georgia,serif"; bold = true; }
+        if (!color) color = '#14171c';
+      }
+      let st = 'font-size:' + sz.toFixed(2) + 'px;font-family:' + family + ';';
+      if (bold) st += 'font-weight:700;';
       if (r.i) st += 'font-style:italic;';
-      if (r.c) st += 'color:' + r.c + ';';
+      if (color) st += 'color:' + color + ';';
       if (r.u || r.go !== undefined) st += 'text-decoration:underline;';
       const attrs = r.go !== undefined ? ' class="lnk" data-go="' + r.go + '"' : '';
       h += '<span' + attrs + ' style="' + st + '" data-sz="' + (r.sz || p.esz || cfg.defSz) + '">' + esc(r.t).replace(/\n/g, '<br>') + '</span>';
@@ -168,7 +176,19 @@
     stage.style.background = cfg.bg || slide.bg || '#000';
     if (slide) {
       const lay = (deck.layouts && deck.layouts[slide.lay]) || [];
-      for (const s of lay) stage.appendChild(shapeEl(s, cfg));
+      for (const s of lay) {
+        if (cfg.skin) {
+          const el = shapeEl(Object.assign({}, s, { fill: '#f7f3e8' }), cfg);
+          el.classList.add('skinbar'); stage.appendChild(el);
+          const g = s.g, two = /slideLayout4/.test(slide.lay);
+          const xs = two ? [6095000] : [4584058, 7436114];
+          for (const x of xs) {
+            const d = document.createElement('div'); d.className = 'divider';
+            d.style.left = (x / EMU) + 'px'; d.style.top = ((g[1] + g[3] * 0.16) / EMU) + 'px'; d.style.height = (g[3] * 0.68 / EMU) + 'px';
+            stage.appendChild(d);
+          }
+        } else stage.appendChild(shapeEl(s, cfg));
+      }
       for (const s of slide.sh) {
         const sc = Object.assign({}, cfg);
         stage.appendChild(shapeEl(s, sc));
