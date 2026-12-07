@@ -30,10 +30,12 @@ function start(){
       btnEl.onclick = () => cmd('menu'); document.body.appendChild(btnEl);
     }
     btnEl.style.display = st.menu ? 'none' : 'block';
+    btnEl.style.background = Common.shade(st.liveBg, 0.92); btnEl.style.color = Common.shade(st.liveBg, 0.72);
     if (!st.menu) { if (menuEl) { menuEl.remove(); menuEl = null; } return; }
     if (menuEl) return;
     menuEl = document.createElement('div'); menuEl.id = 'menuLive';
     menuEl.style.background = st.liveBg;
+    menuEl.style.setProperty('--card', Common.shade(st.liveBg, 0.92)); menuEl.style.setProperty('--txt', Common.shade(st.liveBg, 0.72)); menuEl.style.setProperty('--hi', Common.shade(st.liveBg, 0.8));
     const cur = (() => { let c = null; for (const ch of window.TIMELINE.chapters) { if (ch.s <= st.step) c = ch; else break; } return c; })();
     let h = '<div class="mh"><h1>Menu de la Psalmodie de Kiahk</h1><button id="menuBack">Retour</button></div><div class="mg">';
     window.TIMELINE.chapters.forEach(ch => {

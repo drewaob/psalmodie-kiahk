@@ -21,5 +21,11 @@
       return toks.map(t => (t.trim() && COP.test(t) && !/[\u0600-\u06FF]/.test(t)) ? '<span class="cop">' + esc(t) + '</span>' : esc(t)).join('');
     }).join('');
   }
-  window.Common = { ch, state, scaleStage, copTitle };
+  function shade(hex, f){
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex;
+    const n = parseInt(m[1], 16);
+    const r = Math.round(((n >> 16) & 255) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f);
+    return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+  window.Common = { ch, state, scaleStage, copTitle, shade };
 })();
