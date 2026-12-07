@@ -15,11 +15,32 @@
   "build": {
     "appId": "fr.psalmodie.kiahk",
     "productName": "DCO - Live",
-    "files": ["main.js", "preload.js", "web/**/*"],
-    "directories": { "output": "dist" },
-    "win": { "target": ["portable", "nsis"], "signAndEditExecutable": false },
-    "mac": { "target": ["dmg"], "category": "public.app-category.productivity" },
-    "dmg": { "title": "DCO - Live" }
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "signAndEditExecutable": false,
+      "artifactName": "DCO-Live-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "artifactName": "DCO-Live-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "DCO - Live"
+    }
   },
   "devDependencies": {
     "electron": "^33.2.0",
