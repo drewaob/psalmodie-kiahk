@@ -1,4 +1,4 @@
-# Psalmodie Kiahk – diffusion synchronisée (projecteur + live sous-titres)
+# DCO - Live – diffusion synchronisée (projecteur + live sous-titres)
 
 Une seule application, hors ligne, qui remplace vos deux PowerPoint :
 
@@ -7,7 +7,7 @@ Une seule application, hors ligne, qui remplace vos deux PowerPoint :
 * **Un seul clic / une seule touche** fait avancer les deux fenêtres ensemble (3 151 étapes).
 
 ## Utilisation
-1. Lancer `Psalmodie Kiahk.exe` (Windows) ou l'application du `.dmg` (Mac). Rien à installer pour la version portable.
+1. Lancer `DCO - Live.exe` (Windows) ou l'application du `.dmg` (Mac). Rien à installer pour la version portable.
 2. Dans la console, choisir l'écran du projecteur → **Ouvrir la projection** (plein écran).
 3. **Ouvrir le live (vert)** → dans OBS : *Capture de fenêtre* sur « Psalmodie – LIVE sous-titres », filtre *Chroma Key* (vert), ou plein écran sur un 2ᵉ écran/NDI.
 4. Piloter : `→` `Espace` `Entrée` `PgSuiv` = suivant · `←` `PgPréc` = précédent · `Début`/`Fin` · `B` = noir projecteur · `L` = masquer sous-titres · `F` = plein écran.

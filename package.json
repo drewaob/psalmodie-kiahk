@@ -1,6 +1,6 @@
 {
   "name": "psalmodie-kiahk",
-  "productName": "Psalmodie Kiahk",
+  "productName": "DCO - Live",
   "version": "1.0.0",
   "description": "Diffusion synchronisée de la Psalmodie de Kiahk : projecteur + sous-titres live sur fond vert",
   "main": "main.js",
@@ -14,12 +14,12 @@
   },
   "build": {
     "appId": "fr.psalmodie.kiahk",
-    "productName": "Psalmodie Kiahk",
+    "productName": "DCO - Live",
     "files": ["main.js", "preload.js", "web/**/*"],
     "directories": { "output": "dist" },
     "win": { "target": ["portable", "nsis"], "signAndEditExecutable": false },
     "mac": { "target": ["dmg"], "category": "public.app-category.productivity" },
-    "dmg": { "title": "Psalmodie Kiahk" }
+    "dmg": { "title": "DCO - Live" }
   },
   "devDependencies": {
     "electron": "^33.2.0",
