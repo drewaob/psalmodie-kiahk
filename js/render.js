@@ -96,6 +96,7 @@
       inner.style.color = cfg.color || '#000';
       d.appendChild(inner);
       if (t.fit === 'norm' || t.shrink || cfg.shrinkAll && shape.ph) d.dataset.fit = '1';
+      else if (t.fit === 'shape' && g[1] < 6300000 && cfg.clampBottom) d.dataset.fit = 'b';
     }
     return d;
   }
@@ -144,7 +145,8 @@
     root.querySelectorAll('.tb[data-fit]').forEach(box => {
       const inner = box.firstElementChild;
       const cs = getComputedStyle(box);
-      const avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      let avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (box.dataset.fit === 'b') avail = 690 - (parseFloat(box.style.top) || 0) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       if (avail <= 0) return;
       let k = 1;
       let guard = 0;
