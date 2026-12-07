@@ -16,24 +16,11 @@
     return c;
   }
   const list = $('list');
-  const FR = /^(cantiques?|psalie|pour|le|la|les|du|de|des|et|hos|commentaires?|interpr[ée]tations?|partie|th[ée]otokies?|conclusions?|doxologies?|explication|commémoration|introduction|adam|watos|tables|matières|mati[èe]res|saints?|saint|sainte|trinité|jeunes|marc|georges|vierge|marie|dieu|dit|moïse|david|chantez|avec|ô|fille|je|loue|tes|compassions|ouvriers|des|mercorios|mina|samuel|confesseur|michel|archange|raphaël|philopatir|noir|maxime|dom[ée]tien|antoine|pichoï|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|mois|kiahk|1[èe]re|2nde|3[èe]me|4[èe]me|5[èe]me|6[èe]me|7[èe]me|8[èe]me|9[èe]me|1er|2nd|[0-9]+|semaine|interpr[ée]tation|tout|c[œo]eur|nous|suivons|levons-nous|lobsh|jours|prières|introduction|théotokie|mois|mais|à|en|au|aux|un|une|1ère|2nde)$/i;
-  const COP = /[`;<}\]¡:@¢]/;
-  function copTitle(n){
-    const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-    return n.split(/(\s*[–-]\s+|[–]\s*)/).map(seg => {
-      if (/^\s*[–-]\s*$/.test(seg)) return esc(seg);
-      const toks = seg.split(/(\s+)/);
-      const words = toks.filter(t => t.trim());
-      const hasFr = words.some(w => FR.test(w.replace(/[«»()(),.]/g,'')) || /[éèêàôçïœ«»]|[\u0600-\u06FF]/.test(w));
-      if (!hasFr && words.length && !words.some(w => /[\u0600-\u06FF]/.test(w))) return '<span class="cop">' + esc(seg) + '</span>';
-      return toks.map(t => (t.trim() && COP.test(t) && !/[\u0600-\u06FF]/.test(t)) ? '<span class="cop">' + esc(t) + '</span>' : esc(t)).join('');
-    }).join('');
-  }
   function fillChapters(){
     list.innerHTML = '';
     chapters.forEach((c, i) => {
       const d = document.createElement('div'); d.className = 'it'; d.dataset.i = i;
-      d.innerHTML = '<span>' + copTitle(c.n) + '</span><small>diapo ' + (c.sl + 1) + '</small>';
+      d.innerHTML = '<span>' + Common.copTitle(c.n) + '</span><small>diapo ' + (c.sl + 1) + '</small>';
       d.onclick = () => go(c.s);
       list.appendChild(d);
     });
@@ -74,7 +61,7 @@
     if (kL !== key) { kL = key; pvL.style.background = st.liveBg;
       stL = si >= 0 ? Render.render(pvL, window.SUBS, window.SUBS.slides[si], { bg: st.liveBg, shrinkAll: true, skin: true }) : (pvL.innerHTML = '', null); }
     if (stL) Common.scaleStage(pvL, stL);
-    pvL.style.opacity = st.liveHide ? .25 : 1;
+    pvL.style.opacity = st.liveHide ? .25 : 1; pvL.classList.toggle('menuOn', !!st.menu);
     pvP.style.opacity = st.black ? .25 : 1;
     const nxt = T[Math.min(N - 1, st.step + 1)];
     if (kN !== nxt[0]) { kN = nxt[0]; stN = Render.render(pvN, window.PROJ, window.PROJ.slides[nxt[0]], { clampBottom: true }); }
@@ -92,7 +79,7 @@
     $('sec').textContent = c ? c.n : '';
     $('gn').placeholder = T[st.step][0] + 1;
     $('bBlack').classList.toggle('on', st.black);
-    $('bHide').classList.toggle('on', st.liveHide);
+    $('bHide').classList.toggle('on', st.liveHide); $('bMenu').classList.toggle('on', !!st.menu);
     $('pvInfo').textContent = 'diapo ' + (T[st.step][0] + 1);
     $('lvInfo').textContent = T[st.step][1] < 0 ? 'aucun sous-titre ici' : '';
     markChapter(); paintPreviews();
@@ -107,14 +94,15 @@
     first: () => go(0), last: () => go(N - 1),
     black: () => { st.black = !st.black; broadcast(); },
     liveHide: () => { st.liveHide = !st.liveHide; broadcast(); },
+    menu: () => { st.menu = !st.menu; broadcast(); },
   };
-  function onCmd(c, v){ if (c === 'goSlide') goSlide(v); else if (cmds[c]) cmds[c](); }
+  function onCmd(c, v){ if (c === 'goSlide') goSlide(v); else if (c === 'goStep') { st.menu = false; go(v); } else if (cmds[c]) cmds[c](); }
   if (Common.ch) Common.ch.onmessage = e => {
     if (e.data.t === 'hello') Common.ch.postMessage({ t: 'state', s: st });
     else if (e.data.t === 'cmd') onCmd(e.data.c, e.data.v);
   };
   $('bNext').onclick = cmds.next; $('bPrev').onclick = cmds.prev;
-  $('bBlack').onclick = cmds.black; $('bHide').onclick = cmds.liveHide;
+  $('bMenu').onclick = cmds.menu; $('bBlack').onclick = cmds.black; $('bHide').onclick = cmds.liveHide;
   $('bGo').onclick = () => { const n = +$('gn').value; if (n) goSlide(n - 1); $('gn').value = ''; };
   $('gn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('bGo').click(); });
   $('q').addEventListener('keydown', e => e.stopPropagation());
@@ -127,6 +115,7 @@
     else if (k === 'Home') cmds.first(); else if (k === 'End') cmds.last();
     else if (k === 'b' || k === 'B' || k === '.') cmds.black();
     else if (k === 'l' || k === 'L') cmds.liveHide();
+    else if (k === 'm' || k === 'M' || k === 'Escape') { if (k !== 'Escape' || st.menu) cmds.menu(); }
   });
   window.addEventListener('resize', paintPreviews);
 
