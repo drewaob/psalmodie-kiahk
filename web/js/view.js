@@ -14,7 +14,7 @@ function start(){
     } else { slide = deck.slides[bi]; key = 'P' + bi; }
     if (key !== shown) {
       shown = key;
-      if (slide) stage = Render.render(wrap, deck, slide, { bg, interactive: mode === 'proj', shrinkAll: mode === 'live', skin: mode === 'live', clampBottom: mode === 'proj' });
+      if (slide) stage = Render.render(wrap, deck, slide, { bg, interactive: mode === 'proj', shrinkAll: mode === 'live', skin: mode === 'live', clampBottom: false });
       else { wrap.innerHTML = ''; stage = null; }
       if (mode === 'live') document.body.style.background = st.liveBg;
       layout();
