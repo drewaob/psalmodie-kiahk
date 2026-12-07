@@ -134,7 +134,7 @@
     }
   }
   function openView(m, sel){
-    if (api) api.openView({ m, display: +sel.value, fullscreen: m === 'proj' });
+    if (api) api.openView({ m, display: +sel.value, fullscreen: m === 'proj' || $('fsLive').checked });
     else window.open('view.html?m=' + m, 'psalmodie_' + m, 'popup=yes,width=1280,height=720');
   }
   $('oP').onclick = () => openView('proj', $('dP'));

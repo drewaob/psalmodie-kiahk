@@ -29,7 +29,7 @@ ipcMain.handle('openView', (_e, { m, display, fullscreen }) => {
   const b = d.bounds;
   const w = new BrowserWindow({
     x: b.x + (fullscreen ? 0 : 60), y: b.y + (fullscreen ? 0 : 60),
-    width: fullscreen ? b.width : 1280, height: fullscreen ? b.height : 720,
+    width: fullscreen ? b.width : 1280, height: fullscreen ? b.height : 720, useContentSize: true,
     frame: !fullscreen, fullscreen: !!fullscreen, autoHideMenuBar: true,
     backgroundColor: m === 'live' ? '#008c01' : '#000000',
     title: m === 'live' ? 'Psalmodie – LIVE sous-titres' : 'Psalmodie – Projecteur',
