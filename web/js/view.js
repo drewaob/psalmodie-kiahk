@@ -19,7 +19,33 @@ function start(){
       if (mode === 'live') document.body.style.background = st.liveBg;
       layout();
     }
+    paintMenu();
     cover.style.display = (mode === 'proj' && st.black) ? 'block' : 'none';
+  }
+  let menuEl = null, btnEl = null;
+  function paintMenu(){
+    if (mode !== 'live') return;
+    if (!btnEl) {
+      btnEl = document.createElement('button'); btnEl.id = 'menuBtn'; btnEl.textContent = 'Menu';
+      btnEl.onclick = () => cmd('menu'); document.body.appendChild(btnEl);
+    }
+    btnEl.style.display = st.menu ? 'none' : 'block';
+    if (!st.menu) { if (menuEl) { menuEl.remove(); menuEl = null; } return; }
+    if (menuEl) return;
+    menuEl = document.createElement('div'); menuEl.id = 'menuLive';
+    menuEl.style.background = st.liveBg;
+    const cur = (() => { let c = null; for (const ch of window.TIMELINE.chapters) { if (ch.s <= st.step) c = ch; else break; } return c; })();
+    let h = '<div class="mh"><h1>Menu de la Psalmodie de Kiahk</h1><button id="menuBack">Retour</button></div><div class="mg">';
+    window.TIMELINE.chapters.forEach(ch => {
+      h += '<div class="mc' + (ch === cur ? ' cur' : '') + '" data-s="' + ch.s + '"><span>' + Common.copTitle(ch.n) + '</span></div>';
+    });
+    menuEl.innerHTML = h + '</div>';
+    menuEl.addEventListener('click', e => {
+      if (e.target.id === 'menuBack') return cmd('menu');
+      const c = e.target.closest('.mc'); if (c) cmd('goStep', +c.dataset.s);
+    });
+    document.body.appendChild(menuEl);
+    const cc = menuEl.querySelector('.cur'); if (cc) cc.scrollIntoView({ block: 'center' });
   }
   function layout(){ if (stage) Common.scaleStage(wrap, stage); }
   window.addEventListener('resize', layout);
@@ -36,6 +62,7 @@ function start(){
     else if (k === 'End') cmd('last');
     else if (k === 'b' || k === 'B' || k === '.') cmd('black');
     else if (k === 'l' || k === 'L') cmd('liveHide');
+    else if (k === 'm' || k === 'M' || (k === 'Escape' && st.menu)) cmd('menu');
     else if (k === 'f' || k === 'F' || k === 'F11') { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
   });
   wrap.addEventListener('click', e => {
