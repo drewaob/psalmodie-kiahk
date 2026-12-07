@@ -69,9 +69,10 @@
     t.p.forEach((p, idx) => {
       let ln = p.ln || (shape.ph ? 0.9 : 1);
       ln = Math.max(0.5, ln - lnRed);
+      const arText = p.r.some(x => /[\u0600-\u06FF]/.test(x.t));
       const hasAr = p.rtl || p.r.some(x => /[\u0600-\u06FF]/.test(x.t));
-      let st = 'text-align:' + (ALIGN[p.al] || (p.rtl ? 'right' : 'left')) + ';';
-      st += 'direction:' + (p.rtl ? 'rtl' : 'ltr') + ';';
+      let st = 'text-align:' + (ALIGN[p.al] || (p.rtl && arText ? 'right' : 'left')) + ';';
+      st += 'direction:' + (p.rtl && arText ? 'rtl' : 'ltr') + ';';
       st += 'line-height:' + Math.max(ln * 1.2, hasAr ? 1.42 : 0).toFixed(3) + ';';
       if (p.sb && idx > 0) st += 'margin-top:' + (p.sb * PT).toFixed(1) + 'px;';
       if (p.sa) st += 'margin-bottom:' + (p.sa * PT).toFixed(1) + 'px;';
