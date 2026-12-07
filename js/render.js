@@ -1,0 +1,181 @@
+/* Moteur de rendu des diapos (positions, polices, tailles reprises du PPTX d'origine) */
+(function () {
+  const EMU = 9525;                 // 1 px = 9525 EMU  (diapo = 1280 x 720 px)
+  const PT = 12700 / 9525;          // 1 pt = 1.3333 px
+  const FONT_FALLBACK = {
+    'Book Antiqua': "'Book Antiqua','Palatino Linotype',Palatino,'URW Palladio L','TeX Gyre Pagella',Georgia,serif",
+    'Calibri': "Calibri,Carlito,'Segoe UI',Arial,sans-serif",
+    'Aharoni': "Aharoni,Arial,sans-serif",
+    'Arial': "Arial,'Liberation Sans',Helvetica,sans-serif",
+  };
+  const DEFAULT_FONT = "Aptos,Calibri,Carlito,'Segoe UI',Arial,sans-serif";
+  const ARABIC_FALLBACK = ",'Traditional Arabic','Segoe UI','Arial','Noto Naskh Arabic','Noto Sans Arabic',Tahoma,sans-serif";
+
+  function fam(f) {
+    if (!f) return DEFAULT_FONT + ARABIC_FALLBACK;
+    return (FONT_FALLBACK[f] || ("'" + f + "'," + DEFAULT_FONT)) + ARABIC_FALLBACK;
+  }
+  function px(e) { return (e / EMU) + 'px'; }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  const ALIGN = { l: 'left', r: 'right', ctr: 'center', just: 'justify', dist: 'justify' };
+
+  function runsHTML(p, shape, k, cfg) {
+    let h = '';
+    for (const r of p.r) {
+      const sz = (r.sz || p.esz || cfg.defSz) * k * PT;
+      let st = 'font-size:' + sz.toFixed(2) + 'px;font-family:' + fam(r.f) + ';';
+      if (r.b) st += 'font-weight:700;';
+      if (r.i) st += 'font-style:italic;';
+      if (r.c) st += 'color:' + r.c + ';';
+      if (r.u || r.go !== undefined) st += 'text-decoration:underline;';
+      const attrs = r.go !== undefined ? ' class="lnk" data-go="' + r.go + '"' : '';
+      h += '<span' + attrs + ' style="' + st + '" data-sz="' + (r.sz || p.esz || cfg.defSz) + '">' + esc(r.t).replace(/\n/g, '<br>') + '</span>';
+    }
+    return h;
+  }
+
+  function textHTML(t, shape, cfg) {
+    const k = t.sc || 1;
+    const lnRed = t.lr || 0;
+    let h = '';
+    t.p.forEach((p, idx) => {
+      let ln = p.ln || (shape.ph ? 0.9 : 1);
+      ln = Math.max(0.5, ln - lnRed);
+      const hasAr = p.rtl || p.r.some(x => /[\u0600-\u06FF]/.test(x.t));
+      let st = 'text-align:' + (ALIGN[p.al] || (p.rtl ? 'right' : 'left')) + ';';
+      st += 'direction:' + (p.rtl ? 'rtl' : 'ltr') + ';';
+      st += 'line-height:' + Math.max(ln * 1.2, hasAr ? 1.42 : 0).toFixed(3) + ';';
+      if (p.sb && idx > 0) st += 'margin-top:' + (p.sb * PT).toFixed(1) + 'px;';
+      if (p.sa) st += 'margin-bottom:' + (p.sa * PT).toFixed(1) + 'px;';
+      if (!p.r.length || p.r.every(r => r.t === '')) {
+        const sz = (p.esz || cfg.defSz) * k * PT;
+        h += '<div class="pp" style="' + st + 'min-height:' + (sz * ln * 1.2).toFixed(1) + 'px"><span style="font-size:' + sz.toFixed(1) + 'px">&#8203;</span></div>';
+      } else {
+        h += '<div class="pp" style="' + st + '">' + runsHTML(p, shape, k, cfg) + '</div>';
+      }
+    });
+    return h;
+  }
+
+  function shapeEl(shape, cfg) {
+    const d = document.createElement('div');
+    d.className = 'sh';
+    const g = shape.g;
+    let st = 'left:' + px(g[0]) + ';top:' + px(g[1]) + ';width:' + px(g[2]) + ';height:' + px(g[3]) + ';';
+    if (shape.fill) st += 'background:' + shape.fill + ';';
+    if (shape.ln) st += 'border:' + Math.max(1, shape.ln[1] / EMU).toFixed(1) + 'px solid ' + shape.ln[0] + ';';
+    if (shape.geom === 'ellipse') st += 'border-radius:50%;';
+    if (shape.geom === 'roundRect') st += 'border-radius:12px;';
+    d.style.cssText = st;
+    if (shape.go !== undefined) { d.classList.add('lnk'); d.dataset.go = shape.go; }
+    if (shape.img) {
+      let src = shape.img;
+      if (shape.crop && (shape.crop[0] || shape.crop[1] || shape.crop[2] || shape.crop[3])) {
+        const [l, t, r, b] = shape.crop.map(v => v / 100000);
+        const w = 1 - l - r, h = 1 - t - b;
+        d.style.overflow = 'hidden';
+        d.innerHTML = '<img src="' + src + '" draggable="false" style="position:absolute;width:' + (100 / w).toFixed(3) + '%;height:' + (100 / h).toFixed(3) + '%;left:' + (-l / w * 100).toFixed(3) + '%;top:' + (-t / h * 100).toFixed(3) + '%">';
+      } else {
+        d.innerHTML = '<img src="' + src + '" draggable="false" style="width:100%;height:100%">';
+      }
+      return d;
+    }
+    if (shape.tbl) { d.appendChild(tableEl(shape, cfg)); return d; }
+    const t = shape.t;
+    if (t) {
+      d.classList.add('tb');
+      const ins = t.ins;
+      const anchor = t.anchor === 'ctr' ? 'center' : t.anchor === 'b' ? 'flex-end' : 'flex-start';
+      d.style.justifyContent = anchor;
+      d.style.padding = ins.map(v => (v / EMU).toFixed(1) + 'px').join(' ');
+      if (t.wrap === 'none') d.style.whiteSpace = 'nowrap';
+      const cfg2 = Object.assign({}, cfg, { defSz: 18 });
+      const inner = document.createElement('div');
+      inner.className = 'tx';
+      inner.innerHTML = textHTML(t, shape, cfg2);
+      inner.style.color = cfg.color || '#000';
+      d.appendChild(inner);
+      if (t.fit === 'norm' || t.shrink || cfg.shrinkAll && shape.ph) d.dataset.fit = '1';
+    }
+    return d;
+  }
+
+  function tableEl(shape, cfg) {
+    const tb = shape.tbl;
+    const el = document.createElement('table');
+    el.className = 'tbl';
+    el.style.width = px(tb.cols.reduce((a, b) => a + b, 0));
+    let h = '<colgroup>' + tb.cols.map(w => '<col style="width:' + px(w) + '">').join('') + '</colgroup>';
+    for (const row of tb.rows) {
+      h += '<tr style="height:' + px(row.h) + '">';
+      for (const c of row.c) {
+        if (c.hm) continue;
+        const mar = c.mar || {};
+        const pad = [mar.t ?? 45720, mar.r ?? 91440, mar.b ?? 45720, mar.l ?? 91440].map(v => (v / EMU).toFixed(1) + 'px').join(' ');
+        let st = 'padding:' + pad + ';vertical-align:' + (c.anchor === 'ctr' ? 'middle' : c.anchor === 'b' ? 'bottom' : 'top') + ';';
+        if (c.fill) st += 'background:' + c.fill + ';';
+        h += '<td' + (c.span ? ' colspan="' + c.span + '"' : '') + ' style="' + st + '">' +
+          (c.t ? textHTML(c.t, { }, { defSz: 18 }) : '') + '</td>';
+      }
+      h += '</tr>';
+    }
+    el.innerHTML = h;
+    el.style.color = cfg.color || '#000';
+    return el;
+  }
+
+  function fitTables(root) {
+    root.querySelectorAll('.tbl').forEach(tb => {
+      const holder = tb.parentElement;
+      const top = parseFloat(holder.style.top) || 0;
+      const limit = 692 - top;          // reste au-dessus du bandeau rouge du bas
+      const spans = tb.querySelectorAll('span[data-sz]');
+      const base = [...spans].map(s => parseFloat(s.style.fontSize));
+      let k = 1, guard = 0;
+      while (tb.offsetHeight > limit && k > 0.3 && guard++ < 40) {
+        k *= 0.94;
+        spans.forEach((s, i) => { s.style.fontSize = (base[i] * k).toFixed(2) + 'px'; });
+      }
+    });
+  }
+  function fitShapes(root) {
+    fitTables(root);
+    root.querySelectorAll('.tb[data-fit]').forEach(box => {
+      const inner = box.firstElementChild;
+      const cs = getComputedStyle(box);
+      const avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (avail <= 0) return;
+      let k = 1;
+      let guard = 0;
+      const spans = inner.querySelectorAll('span[data-sz]');
+      const base = [...spans].map(s => parseFloat(s.style.fontSize));
+      while (inner.offsetHeight > avail + 1 && k > 0.3 && guard++ < 40) {
+        k *= 0.94;
+        spans.forEach((s, i) => { s.style.fontSize = (base[i] * k).toFixed(2) + 'px'; });
+      }
+    });
+  }
+
+  /* Dessine une diapo dans `host` (div). deck = {w,h,layouts}, slide = objet diapo */
+  function render(host, deck, slide, cfg) {
+    cfg = cfg || {};
+    host.innerHTML = '';
+    const stage = document.createElement('div');
+    stage.className = 'stage';
+    stage.style.background = cfg.bg || slide.bg || '#000';
+    if (slide) {
+      const lay = (deck.layouts && deck.layouts[slide.lay]) || [];
+      for (const s of lay) stage.appendChild(shapeEl(s, cfg));
+      for (const s of slide.sh) {
+        const sc = Object.assign({}, cfg);
+        stage.appendChild(shapeEl(s, sc));
+      }
+    }
+    host.appendChild(stage);
+    if (!cfg.interactive) stage.classList.add('static');
+    fitShapes(stage);
+    return stage;
+  }
+
+  window.Render = { render, fitShapes };
+})();

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Psalmodie de Kiahk – Console</title>
+<link rel="stylesheet" href="css/app.css">
+</head><body class="ctl">
+<header><h1>Psalmodie de Kiahk – Console de diffusion</h1><span id="sec" class="hint"></span><span class="pos" id="pos"></span></header>
+<aside>
+  <input type="search" id="q" placeholder="Rechercher (copte, arabe, français)…">
+  <div class="list" id="list"></div>
+</aside>
+<main>
+  <div class="prevs">
+    <div class="card"><h3><span>Projecteur</span><span id="pvInfo"></span></h3><div class="pv" id="pvP"></div></div>
+    <div class="card"><h3><span>Live – sous-titres (fond vert)</span><span id="lvInfo"></span></h3><div class="pv" id="pvL"></div></div>
+  </div>
+  <div class="nav">
+    <button class="big" id="bPrev">◀ Précédent</button>
+    <button class="big go" id="bNext">Suivant ▶</button>
+    <button id="bBlack">Noir projecteur <kbd>B</kbd></button>
+    <button id="bHide">Masquer sous-titres <kbd>L</kbd></button>
+    <label>Aller à la diapo n° <input type="number" id="gn" min="1" style="width:90px"><button id="bGo">OK</button></label>
+  </div>
+  <div class="row card" style="padding:10px 14px">
+    <b>Fenêtres</b>
+    <label>Projecteur sur <select id="dP"></select></label>
+    <button id="oP" class="go">Ouvrir la projection</button>
+    <label>Live sur <select id="dL"></select></label>
+    <button id="oL" class="go">Ouvrir le live (vert)</button>
+    <label>Fond live <input type="color" id="bgc" value="#008c01"></label>
+  </div>
+  <div class="row card" style="padding:10px 14px">
+    <div class="card" style="flex:0 0 340px"><h3><span>Suivant (projecteur)</span></h3><div class="pv sm" id="pvN"></div></div>
+    <div class="hint" style="flex:1;min-width:260px;line-height:1.7">
+      <b>Touches</b> (dans cette console, la projection ou le live) :<br>
+      <kbd>→</kbd> <kbd>Espace</kbd> <kbd>Entrée</kbd> <kbd>PgSuiv</kbd> suivant · <kbd>←</kbd> <kbd>PgPréc</kbd> précédent<br>
+      <kbd>Début</kbd> / <kbd>Fin</kbd> · <kbd>B</kbd> écran noir projecteur · <kbd>L</kbd> masquer les sous-titres · <kbd>F</kbd> plein écran<br>
+      Clic sur la projection = suivant · clic droit = précédent · clic sur « Menu » ou un lien = saut direct.<br>
+      <span id="envInfo"></span>
+    </div>
+  </div>
+</main>
+<script src="data/timeline.js"></script>
+<script src="data/projector.js"></script>
+<script src="data/subtitles.js"></script>
+<script src="data/search.js"></script>
+<script src="js/render.js"></script><script src="js/common.js"></script>
+<script src="js/control.js"></script>
+</body></html>
