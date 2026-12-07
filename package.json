@@ -1,0 +1,28 @@
+{
+  "name": "psalmodie-kiahk",
+  "productName": "Psalmodie Kiahk",
+  "version": "1.0.0",
+  "description": "Diffusion synchronisée de la Psalmodie de Kiahk : projecteur + sous-titres live sur fond vert",
+  "main": "main.js",
+  "author": "Eglise Archange Michel & Saint Georges – Villejuif",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable nsis",
+    "build:mac": "electron-builder --mac dmg",
+    "build:all": "electron-builder --win --mac"
+  },
+  "build": {
+    "appId": "fr.psalmodie.kiahk",
+    "productName": "Psalmodie Kiahk",
+    "files": ["main.js", "preload.js", "web/**/*"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["portable", "nsis"], "signAndEditExecutable": false },
+    "mac": { "target": ["dmg"], "category": "public.app-category.productivity" },
+    "dmg": { "title": "Psalmodie Kiahk" }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
