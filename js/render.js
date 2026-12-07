@@ -203,6 +203,14 @@
         }) });
       }
     }
+    if (slide && slide.sh.some(x => x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) {
+      slide = Object.assign({}, slide, { sh: slide.sh.map(x => {
+        if (!(x.go !== undefined && x.t && /^Sauter/.test(x.t.p[0] && x.t.p[0].r.map(r => r.t).join('')))) return x;
+        const txt = x.t.p[0].r.map(r => r.t).join('').replace(/^Sauter vers\s*:\s*/, '');
+        return Object.assign({}, x, { fill: '#4f81bd', g: [11704356 - Math.max(1300000, txt.length * 170000 + 600000), 5943600, Math.max(1300000, txt.length * 170000 + 600000), 410344],
+          t: Object.assign({}, x.t, { anchor: 'ctr', fit: null, p: [{ al: 'ctr', r: [{ sz: 16, b: true, c: '#ffffff', f: 'Book Antiqua', t: txt }] }] }) });
+      }) });
+    }
     if (slide) {
       const lay = (deck.layouts && deck.layouts[slide.lay]) || [];
       for (const s of lay) {
