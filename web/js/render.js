@@ -125,6 +125,7 @@
       d.appendChild(inner);
       if (t.fit === 'norm' || t.shrink || cfg.shrinkAll && shape.ph) d.dataset.fit = '1';
       else if (t.fit === 'shape' && g[1] < 6300000 && cfg.clampBottom) d.dataset.fit = 'b';
+      if (cfg.skin && !shape.ph && g[1] < 5000000) { d.dataset.fit = '1'; d.dataset.maxb = (5060000 / EMU).toFixed(1); }
     }
     return d;
   }
@@ -175,6 +176,7 @@
       const cs = getComputedStyle(box);
       let avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       if (box.dataset.fit === 'b') avail = 690 - (parseFloat(box.style.top) || 0) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (box.dataset.maxb) avail = Math.min(avail, parseFloat(box.dataset.maxb) - (parseFloat(box.style.top) || 0) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
       if (avail <= 0) return;
       let k = 1;
       let guard = 0;
