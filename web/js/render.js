@@ -198,11 +198,11 @@
     const stage = document.createElement('div');
     stage.className = 'stage';
     stage.style.background = cfg.bg || slide.bg || '#000';
-    if (slide && cfg.skin && /slideLayout1\.xml/.test(slide.lay || '')) {
+    if (slide && cfg.skin && /slideLayout[14]\.xml/.test(slide.lay || '')) {
       const emp = x => !(x.t && x.t.p.some(p => p.r.some(r => r.t.trim())));
-      const cols = slide.sh.filter(x => x.t && x.g[2] < 3200000 && x.g[0] > 1500000 && x.g[1] > 5000000).sort((a, b) => a.g[0] - b.g[0]);
+      const cols = slide.sh.filter(x => x.t && x.g[2] < 4400000 && x.g[0] > 1500000 && x.g[1] > 5000000).sort((a, b) => a.g[0] - b.g[0]);
       const ne = cols.filter(x => !emp(x));
-      if (cols.length === 3 && ne.length === 1) {
+      if ((cols.length === 3 || cols.length === 2) && ne.length === 1) {
         slide = Object.assign({}, slide, { one: true, sh: slide.sh.filter(x => cols.indexOf(x) < 0 || x === ne[0]).map(x => x === ne[0] ? Object.assign({}, x, { g: [1748234, x.g[1], 8530771 - 160000, x.g[3]] }) : x) });
       } else if (cols.length === 3 && ne.length === 2) {
         const keep = ne;
